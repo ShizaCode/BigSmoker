@@ -1,20 +1,153 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    >
+
+    <title>BigSmoker</title>
+
     <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <main class="container">
-        <h1>НЕ КУРЮ</h1>
-        <p>Від останньої сигарети</p>
-        <div id="timer">00:00:00</div>
-        <button id="resetButton">Я ЗАКУРИВ</button>
-    </main>
+
+    <!-- Telegram Mini App -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <main class="app-content">
+
+        <!-- ==================== -->
+        <!-- ТАЙМЕР -->
+        <!-- ==================== -->
+
+        <section id="timerPage" class="page active">
+
+            <h1>Не курю</h1>
+
+            <div id="timer">
+                00:00:00
+            </div>
+
+            <button id="smokedButton">
+                Я закурив
+            </button>
+
+        </section>
+
+
+        <!-- ==================== -->
+        <!-- СТАТИСТИКА -->
+        <!-- ==================== -->
+
+        <section id="statsPage" class="page">
+
+            <h1>Статистика</h1>
+
+            <div class="stat-card">
+                <span>💰 Зекономлено</span>
+                <strong id="moneySaved">
+                    0 ₴
+                </strong>
+            </div>
+
+            <div class="stat-card">
+                <span>🚬 Не викурено</span>
+                <strong id="cigarettesNotSmoked">
+                    0
+                </strong>
+            </div>
+
+        </section>
+
+
+        <!-- ==================== -->
+        <!-- НАЛАШТУВАННЯ -->
+        <!-- ==================== -->
+
+        <section id="settingsPage" class="page">
+
+            <h1>Налаштування</h1>
+
+            <label for="cigarettesPerDay">
+                Сигарет на день
+            </label>
+
+            <input
+                type="number"
+                id="cigarettesPerDay"
+                min="1"
+                placeholder="20"
+            >
+
+            <label for="packPrice">
+                Ціна пачки, ₴
+            </label>
+
+            <input
+                type="number"
+                id="packPrice"
+                min="0"
+                step="0.01"
+                placeholder="100"
+            >
+
+            <button id="saveSettings">
+                Зберегти
+            </button>
+
+            <p id="settingsMessage"></p>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==================== -->
+    <!-- НИЖНЯ НАВІГАЦІЯ -->
+    <!-- ==================== -->
+
+    <nav class="bottom-nav">
+
+        <button
+            class="nav-button active"
+            data-page="timerPage"
+        >
+            <span>🏠</span>
+            <small>Таймер</small>
+        </button>
+
+
+        <button
+            class="nav-button"
+            data-page="statsPage"
+        >
+            <span>📊</span>
+            <small>Статистика</small>
+        </button>
+
+
+        <button
+            class="nav-button"
+            data-page="settingsPage"
+        >
+            <span>⚙️</span>
+            <small>Налаштування</small>
+        </button>
+
+    </nav>
+
+
+    <!-- ==================== -->
+    <!-- APP JS -->
+    <!-- ==================== -->
+
     <script src="app.js"></script>
+
 </body>
 </html>

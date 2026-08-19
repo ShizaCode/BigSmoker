@@ -2,52 +2,332 @@
     box-sizing: border-box;
 }
 
+
+/* ================================ */
+/* ОСНОВА */
+/* ================================ */
+
+html,
 body {
     margin: 0;
-    min-height: 100vh;
+    padding: 0;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    width: 100%;
+    min-height: 100%;
 
     font-family: Arial, sans-serif;
+
     background: #111;
     color: white;
 }
 
-.container {
+
+body {
+    min-height: 100vh;
+}
+
+
+/* ================================ */
+/* КОНТЕНТ */
+/* ================================ */
+
+.app-content {
+    width: 100%;
+    min-height: 100vh;
+
+    padding: 40px 20px 100px;
+
+    display: flex;
+    justify-content: center;
+}
+
+
+/* ================================ */
+/* СТОРІНКИ */
+/* ================================ */
+
+.page {
+    display: none;
+
+    width: 100%;
+    max-width: 500px;
+
     text-align: center;
 }
 
+
+.page.active {
+    display: block;
+}
+
+
+/* ================================ */
+/* ЗАГОЛОВКИ */
+/* ================================ */
+
 h1 {
-    margin: 0 0 30px;
+    margin: 20px 0 40px;
 
     font-size: 32px;
     font-weight: 700;
 }
 
+
+/* ================================ */
+/* ТАЙМЕР */
+/* ================================ */
+
 #timer {
-    font-size: 64px;
+    margin: 40px 0;
+
+    font-size: 56px;
     font-weight: 700;
+
     letter-spacing: 2px;
 }
 
-p {
-    margin-top: 10px;
-    margin-bottom: 30px;
 
-    font-size: 18px;
-    opacity: 0.6;
-}
+/* ================================ */
+/* КНОПКИ */
+/* ================================ */
 
 button {
-    padding: 14px 28px;
-
     border: none;
     border-radius: 12px;
 
+    font-family: inherit;
     font-size: 16px;
     font-weight: 700;
 
     cursor: pointer;
+}
+
+
+#smokedButton {
+    padding: 16px 28px;
+
+    background: white;
+    color: #111;
+}
+
+
+/* ================================ */
+/* СТАТИСТИКА */
+/* ================================ */
+
+.stat-card {
+    width: 100%;
+
+    margin-bottom: 15px;
+    padding: 22px;
+
+    border-radius: 16px;
+
+    background: #1c1c1c;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    text-align: left;
+}
+
+
+.stat-card span {
+    font-size: 15px;
+    opacity: 0.6;
+}
+
+
+.stat-card strong {
+    font-size: 28px;
+}
+
+
+/* ================================ */
+/* НАЛАШТУВАННЯ */
+/* ================================ */
+
+#settingsPage {
+    text-align: left;
+}
+
+
+#settingsPage h1 {
+    text-align: center;
+}
+
+
+#settingsPage label {
+    display: block;
+
+    margin: 20px 0 8px;
+
+    font-size: 15px;
+    opacity: 0.7;
+}
+
+
+#settingsPage input {
+    width: 100%;
+
+    padding: 15px;
+
+    border: 1px solid #333;
+    border-radius: 12px;
+
+    outline: none;
+
+    background: #1c1c1c;
+    color: white;
+
+    font-size: 16px;
+}
+
+
+#settingsPage input:focus {
+    border-color: #666;
+}
+
+
+#saveSettings {
+    width: 100%;
+
+    margin-top: 25px;
+    padding: 15px;
+
+    background: white;
+    color: #111;
+}
+
+
+#settingsMessage {
+    margin-top: 15px;
+
+    text-align: center;
+
+    font-size: 14px;
+}
+
+
+/* ================================ */
+/* НИЖНЯ НАВІГАЦІЯ */
+/* ================================ */
+
+.bottom-nav {
+    position: fixed;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 75px;
+
+    padding-bottom: env(
+        safe-area-inset-bottom
+    );
+
+    background: #151515;
+
+    border-top: 1px solid #2a2a2a;
+
+    display: flex;
+
+    z-index: 9999;
+}
+
+
+.nav-button {
+    flex: 1;
+
+    height: 75px;
+
+    padding: 8px 4px;
+
+    border: none;
+    border-radius: 0;
+
+    background: transparent;
+
+    color: #777;
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: 4px;
+}
+
+
+.nav-button span {
+    font-size: 22px;
+    line-height: 1;
+}
+
+
+.nav-button small {
+    font-size: 11px;
+    line-height: 1;
+}
+
+
+.nav-button.active {
+    color: white;
+}
+
+
+/* ================================ */
+/* TELEGRAM SAFE AREA */
+/* ================================ */
+
+@supports (
+    padding: env(safe-area-inset-bottom)
+) {
+
+    .app-content {
+        padding-bottom: calc(
+            100px +
+            env(safe-area-inset-bottom)
+        );
+    }
+
+    .bottom-nav {
+        padding-bottom:
+            env(safe-area-inset-bottom);
+
+        height: calc(
+            75px +
+            env(safe-area-inset-bottom)
+        );
+    }
+
+    .nav-button {
+        height: 75px;
+    }
+}
+
+
+/* ================================ */
+/* МОБІЛЬНІ ЕКРАНИ */
+/* ================================ */
+
+@media (max-width: 400px) {
+
+    h1 {
+        font-size: 28px;
+    }
+
+
+    #timer {
+        font-size: 44px;
+    }
+
+
+    .stat-card strong {
+        font-size: 24px;
+    }
+
 }
