@@ -156,7 +156,13 @@ function updateTimer() {
 
 
 // Оновлюємо кожну секунду
-setInterval(updateTimer, 1000);
+setInterval(() => {
+
+    updateTimer();
+
+    checkAchievements();
+
+}, 1000);
 
 
 // ================================
@@ -439,6 +445,447 @@ navButtons.forEach(button => {
 
 });
 
+// ================================
+// ACHIEVEMENTS
+// ================================
+
+let achievements = [];
+let unlockedAchievements = new Set();
+
+
+// Завантажуємо всі доступні ачівки
+async function loadAchievements() {
+
+    const { data, error } = await supabaseClient
+        .from("achievements")
+        .select("*")
+        .order("requirement", {
+            ascending: true
+        });
+
+    if (error) {
+
+        console.error(
+            "Помилка завантаження ачівок:",
+            error
+        );
+
+        return;
+    }
+
+    achievements = data || [];
+
+    console.log(
+        "Ачівки завантажено:",
+        achievements
+    );
+}
+
+
+// Завантажуємо ачівки, які вже отримав користувач
+async function loadUnlockedAchievements() {
+
+    if (!telegramId) {
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("user_achievements")
+        .select("achievement_id")
+        .eq(
+            "telegram_id",
+            telegramId
+        );
+
+    if (error) {
+
+        console.error(
+            "Помилка завантаження отриманих ачівок:",
+            error
+        );
+
+        return;
+    }
+
+    unlockedAchievements =
+        new Set(
+            (data || []).map(
+                item => item.achievement_id
+            )
+        );
+
+    console.log(
+        "Отримані ачівки:",
+        unlockedAchievements
+    );
+}
+
+
+// Перевіряємо ачівки
+async function checkAchievements() {
+
+    if (
+        !telegramId ||
+        !startTime ||
+        achievements.length === 0
+    ) {
+        return;
+    }
+
+
+    const elapsed =
+        Date.now() - startTime;
+
+
+    const hoursWithoutSmoking =
+        elapsed /
+        (1000 * 60 * 60);
+
+
+    for (const achievement of achievements) {
+
+        // Вже отримана
+        if (
+            unlockedAchievements.has(
+                achievement.id
+            )
+        ) {
+            continue;
+        }
+
+
+        // Поки перевіряємо тільки час
+        if (
+            achievement.category === "time" &&
+            hoursWithoutSmoking >=
+                Number(
+                    achievement.requirement
+                )
+        ) {
+
+            const { error } =
+                await supabaseClient
+                    .from("user_achievements")
+                    .insert({
+                        telegram_id:
+                            telegramId,
+
+                        achievement_id:
+                            achievement.id
+                    });
+
+
+            if (error) {
+
+                // Якщо запис уже існує,
+                // просто ігноруємо
+                if (
+                    error.code === "23505"
+                ) {
+                    unlockedAchievements.add(
+                        achievement.id
+                    );
+
+                    renderAchievements();
+
+                    continue;
+                }
+
+
+                console.error(
+                    "Помилка відкриття ачівки:",
+                    error
+                );
+
+                continue;
+            }
+
+
+            // Додаємо локально
+            unlockedAchievements.add(
+                achievement.id
+            );
+
+
+            console.log(
+                "🏆 Нова ачівка:",
+                achievement.title
+            );
+
+
+            // Показуємо повідомлення
+            showAchievementNotification(
+                achievement
+            );
+        }
+    }
+}
+
+
+// Повідомлення про нову ачівку
+function showAchievementNotification(
+    achievement
+) {
+
+    console.log(
+        `🏆 ${achievement.icon} ${achievement.title}`
+    );
+}
+
+// ================================
+// ACHIEVEMENTS UI
+// ================================
+
+const achievementCategories =
+    document.getElementById(
+        "achievementCategories"
+    );
+
+const achievementProgress =
+    document.getElementById(
+        "achievementProgress"
+    );
+
+const achievementProgressBar =
+    document.getElementById(
+        "achievementProgressBar"
+    );
+
+
+// Назви категорій
+const achievementCategoryNames = {
+
+    time: "⏱️ Час без сигарет",
+
+    money: "💰 Економія",
+
+    cigarettes: "🚬 Не викурено",
+
+    special: "⭐ Особливі"
+};
+
+
+// Рендеримо всі ачівки
+function renderAchievements() {
+
+    if (!achievementCategories) {
+        return;
+    }
+
+
+    achievementCategories.innerHTML = "";
+
+
+    // ============================
+    // ПРОГРЕС
+    // ============================
+
+    const total =
+        achievements.length;
+
+    const unlocked =
+        unlockedAchievements.size;
+
+
+    achievementProgress.textContent =
+        `${unlocked} / ${total}`;
+
+
+    const percentage =
+        total > 0
+            ? (unlocked / total) * 100
+            : 0;
+
+
+    achievementProgressBar.style.width =
+        `${percentage}%`;
+
+
+    // ============================
+    // ГРУПУЄМО ПО КАТЕГОРІЯХ
+    // ============================
+
+    const categories = {};
+
+
+    achievements.forEach(
+        achievement => {
+
+            const category =
+                achievement.category;
+
+            if (!categories[category]) {
+                categories[category] = [];
+            }
+
+            categories[category].push(
+                achievement
+            );
+        }
+    );
+
+
+    // ============================
+    // РЕНДЕР КАТЕГОРІЙ
+    // ============================
+
+    Object.entries(categories)
+        .forEach(
+            ([category, categoryAchievements]) => {
+
+                const categoryElement =
+                    document.createElement(
+                        "div"
+                    );
+
+                categoryElement.className =
+                    "achievement-category";
+
+
+                const title =
+                    document.createElement(
+                        "div"
+                    );
+
+                title.className =
+                    "achievement-category-title";
+
+
+                title.textContent =
+                    achievementCategoryNames[
+                        category
+                    ] || "🏆 Інше";
+
+
+                categoryElement.appendChild(
+                    title
+                );
+
+
+                // ========================
+                // АЧІВКИ
+                // ========================
+
+                categoryAchievements.forEach(
+                    achievement => {
+
+                        const unlocked =
+                            unlockedAchievements.has(
+                                achievement.id
+                            );
+
+
+                        const card =
+                            document.createElement(
+                                "div"
+                            );
+
+
+                        card.className =
+                            `achievement-card ${
+                                unlocked
+                                    ? "unlocked"
+                                    : "locked"
+                            }`;
+
+
+                        // Іконка
+                        const icon =
+                            document.createElement(
+                                "div"
+                            );
+
+                        icon.className =
+                            "achievement-icon";
+
+
+                        icon.textContent =
+                            achievement.icon;
+
+
+                        // Інформація
+                        const info =
+                            document.createElement(
+                                "div"
+                            );
+
+                        info.className =
+                            "achievement-info";
+
+
+                        const achievementTitle =
+                            document.createElement(
+                                "div"
+                            );
+
+                        achievementTitle.className =
+                            "achievement-title";
+
+
+                        achievementTitle.textContent =
+                            achievement.title;
+
+
+                        const description =
+                            document.createElement(
+                                "div"
+                            );
+
+                        description.className =
+                            "achievement-description";
+
+
+                        description.textContent =
+                            achievement.description;
+
+
+                        info.appendChild(
+                            achievementTitle
+                        );
+
+                        info.appendChild(
+                            description
+                        );
+
+
+                        // Статус
+                        const status =
+                            document.createElement(
+                                "div"
+                            );
+
+                        status.className =
+                            "achievement-status";
+
+
+                        status.textContent =
+                            unlocked
+                                ? "✓"
+                                : "🔒";
+
+
+                        // Збираємо картку
+                        card.appendChild(icon);
+
+                        card.appendChild(info);
+
+                        card.appendChild(status);
+
+
+                        categoryElement.appendChild(
+                            card
+                        );
+                    }
+                );
+
+
+                achievementCategories.appendChild(
+                    categoryElement
+                );
+            }
+        );
+}
+
 
 // ================================
 // START
@@ -446,3 +893,17 @@ navButtons.forEach(button => {
 
 loadStartTime();
 loadSettings();
+
+loadAchievements()
+    .then(() => {
+
+        return loadUnlockedAchievements();
+
+    })
+    .then(() => {
+
+        renderAchievements();
+
+        checkAchievements();
+
+    });
