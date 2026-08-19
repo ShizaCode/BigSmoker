@@ -18,6 +18,15 @@ const telegramUser = tg.initDataUnsafe?.user;
 
 const telegramId = telegramUser?.id;
 
+const debug = document.createElement("pre");
+
+debug.textContent = JSON.stringify({
+    telegramUser,
+    telegramId
+}, null, 2);
+
+document.body.appendChild(debug);
+
 console.log("Telegram user:", telegramUser);
 console.log("Telegram ID:", telegramId);
 
