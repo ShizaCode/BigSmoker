@@ -1,20 +1,78 @@
+const SUPABASE_URL = "https://rkgqjgahyiedmxltzzth.supabase.co";
+const SUPABASE_KEY = "sb_publishable_cCogfW7n_DrP0RpBYiY9uw_LovYthsC";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
 const timer = document.getElementById("timer");
 const resetButton = document.getElementById("resetButton");
 
+
+const tg = window.Telegram.WebApp;
+
+tg.ready();
+
+const telegramUser = tg.initDataUnsafe?.user;
+
+const telegramId = telegramUser?.id;
+
+console.log("Telegram user:", telegramUser);
+console.log("Telegram ID:", telegramId);
+
+const userId = telegramId;
+
 let startTime;
 
-// Отримуємо збережений час
-const savedTime = localStorage.getItem("lastSmokeTime");
 
-if (savedTime) {
-    startTime = Number(savedTime);
-} else {
-    startTime = Date.now();
-    localStorage.setItem("lastSmokeTime", startTime);
+// Завантажуємо час із Supabase
+async function loadStartTime() {
+
+    const { data, error } = await supabaseClient
+        .from("users")
+        .select("last_smoke_time")
+        .eq("telegram_id", userId)
+        .maybeSingle();
+
+    if (error && error.code !== "PGRST116") {
+        console.error("Помилка завантаження:", error);
+        return;
+    }
+
+    if (data) {
+        startTime = new Date(data.last_smoke_time).getTime();
+    } else {
+        startTime = Date.now();
+
+        await saveStartTime();
+    }
+
+    updateTimer();
 }
 
 
+// Зберігаємо час у Supabase
+async function saveStartTime() {
+
+    const { error } = await supabaseClient
+        .from("users")
+        .upsert({
+            telegram_id: userId,
+            last_smoke_time: new Date(startTime).toISOString()
+        }, {
+            onConflict: "telegram_id"
+        });
+
+    if (error) {
+        console.error("Помилка збереження:", error);
+    }
+}
+
+
+// Оновлення таймера
 function updateTimer() {
+
     const elapsed = Date.now() - startTime;
 
     const totalSeconds = Math.floor(elapsed / 1000);
@@ -34,24 +92,20 @@ function updateTimer() {
 }
 
 
+// Оновлюємо таймер кожну секунду
 setInterval(updateTimer, 1000);
 
-updateTimer();
 
-
-resetButton.addEventListener("click", function () {
+// Кнопка "Я закурив"
+resetButton.addEventListener("click", async function () {
 
     startTime = Date.now();
 
-    localStorage.setItem("lastSmokeTime", startTime);
+    await saveStartTime();
 
     updateTimer();
 });
 
-const tg = window.Telegram.WebApp;
 
-tg.ready();
-
-const user = tg.initDataUnsafe?.user;
-
-console.log(user);
+// Запускаємо завантаження
+loadStartTime();
